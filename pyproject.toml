@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pytest-import-origin"
+dynamic = ["version"]
+description = "Observe actual loaded module origins against distribution manifests"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{name = "Leizhen Zhang"}]
+dependencies = ["pytest>=8"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "build", "twine", "ruff"]
+
+[tool.hatch.version]
+path = "src/pytest_import_origin/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pytest_import_origin"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[project.entry-points.pytest11]
+import_origin = "pytest_import_origin.plugin"
+
+[project.urls]
+Source = "https://github.com/LeizhenZhang/pytest-import-origin"
+Issues = "https://github.com/LeizhenZhang/pytest-import-origin/issues"
