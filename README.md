@@ -1,27 +1,78 @@
 # pytest-import-origin
 
-Observe which files pytest actually loads, and compare them with the installed distribution's file manifest. A matching version number alone does not establish origin.
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/LeizhenZhang/pytest-import-origin/main/docs/assets/banner-mobile.svg">
+  <img src="https://raw.githubusercontent.com/LeizhenZhang/pytest-import-origin/main/docs/assets/banner.svg" alt="pytest-import-origin: Know which code your tests actually loaded.">
+</picture>
+
+[![Documentation Status](https://github.com/LeizhenZhang/pytest-import-origin/actions/workflows/docs.yml/badge.svg)](https://leizhenzhang.github.io/pytest-import-origin/) [![Tests](https://github.com/LeizhenZhang/pytest-import-origin/actions/workflows/test.yml/badge.svg)](https://github.com/LeizhenZhang/pytest-import-origin/actions/workflows/test.yml) [![PyPI version](https://img.shields.io/pypi/v/pytest-import-origin?color=0f766e)](https://pypi.org/project/pytest-import-origin/) [![Python requirement](https://img.shields.io/badge/Python-%3E%3D3.10-3776AB?logo=python&logoColor=white)](https://github.com/LeizhenZhang/pytest-import-origin/blob/main/pyproject.toml) [![License](https://img.shields.io/github/license/LeizhenZhang/pytest-import-origin)](https://github.com/LeizhenZhang/pytest-import-origin/blob/main/LICENSE)
+
+[![Release History](https://img.shields.io/badge/%E2%9C%8D%EF%B8%8F_Release_History%21--None.svg?style=social&logo=github)](https://github.com/LeizhenZhang/pytest-import-origin/releases) [![GitHub stars](https://img.shields.io/github/stars/LeizhenZhang/pytest-import-origin?style=social)](https://github.com/LeizhenZhang/pytest-import-origin/stargazers)
+
+[Documentation](https://leizhenzhang.github.io/pytest-import-origin/) · [Quick start](#quick-start) · [User guide](https://leizhenzhang.github.io/pytest-import-origin/guide/) · [API reference](https://leizhenzhang.github.io/pytest-import-origin/reference/) · [Examples](https://leizhenzhang.github.io/pytest-import-origin/examples/) · [Release history](https://github.com/LeizhenZhang/pytest-import-origin/releases)
+
+Observe actual loaded module origins against distribution manifests.
+
+## What it does
+
+- Observe loaded modules without importing targets.
+- Compare files with the installed distribution manifest.
+- Explain mixed sources and unknown origins.
+
+## Install
 
 ```sh
-pytest --expect-dist mypackage=my-distribution --origin-json origins.json
-pytest --expect-source mypackage=/absolute/path/to/src
-pytest --expect-editable mypackage=my-distribution
+python -m pip install pytest-import-origin==0.1.0
 ```
 
+Python >=3.10 is declared by the package metadata. See [validation](https://leizhenzhang.github.io/pytest-import-origin/validation/) for the interpreters and integrations actually tested.
+
+## Quick start
+
 ```python
+import pytest_import_origin
 from pytest_import_origin import verify_origin
-report = verify_origin("mypackage", expected="installed", distribution="my-distribution")
+
+report = verify_origin("pytest_import_origin", distribution="pytest-import-origin")
+assert report.status == "PASS"
+assert any(
+    r["module"] == "pytest_import_origin" and r["actual"] == pytest_import_origin.__file__
+    for r in report.records
+)
 print(report.to_json())
 ```
 
-Installed mode compares resolved module files against `importlib.metadata`'s distribution file list. Source mode requires an explicit root. Editable mode requires local editable `direct_url.json` metadata; an optional API root can narrow that checkout. Import and distribution names may differ. If the API cannot uniquely infer the distribution, it returns UNKNOWN and requests an explicit name. Modules without files, including namespace parents, remain UNKNOWN rather than falsely failing a valid multi-directory package.
+An executable version is available in `examples/observe.py`.
 
-Each report lists module, actual path, expectation, distribution/root, status and first observed phase. Child modules are checked individually, including mixed-origin children. Observed records persist after a module is removed. The API's `requested=["mypackage.core"]` can explicitly list unobserved targets; the checker never imports them. MISMATCH makes the pytest session fail. UNKNOWN is visible and does not change pytest's exit code; automation needing proof should inspect the JSON status.
+## How it works
 
-The plugin observes collection, setup, call, teardown and session end **in the current process only**. It does not claim subprocess coverage, continuous tracing, execution coverage or content-integrity verification. A module imported and removed entirely between snapshots can be missed. Symlinks resolve to their destination. The installed manifest establishes file membership, not file hashes. There are no checks when no expectation is configured.
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/LeizhenZhang/pytest-import-origin/main/docs/assets/workflow-mobile.svg">
+  <img src="https://raw.githubusercontent.com/LeizhenZhang/pytest-import-origin/main/docs/assets/workflow.svg" alt="pytest-import-origin workflow">
+</picture>
 
-Tests really install a synthetic wheel and retain same-version source, exercise both path orders, verify mixed children, non-import side effects, editable metadata, namespace uncertainty, and real pytest subprocess reporting. `examples/observe.py` is intended for a wheel installation; editable development correctly requires editable mode instead.
+## Documentation
 
-Local development release. Licensed under the MIT License. See [LICENSE](LICENSE).
+| Start here | What you will find |
+|---|---|
+| [Getting started](https://leizhenzhang.github.io/pytest-import-origin/getting-started/) | Installation, first run and environment requirements |
+| [User guide](https://leizhenzhang.github.io/pytest-import-origin/guide/) | Project-specific behavior, options and supported inputs |
+| [API and CLI reference](https://leizhenzhang.github.io/pytest-import-origin/reference/) | Source-derived interfaces and command entry points |
+| [Examples](https://leizhenzhang.github.io/pytest-import-origin/examples/) | Runnable examples and configuration recipes |
+| [Validation and limits](https://leizhenzhang.github.io/pytest-import-origin/validation/) | Actual checks and compatibility boundaries |
+| [Troubleshooting](https://leizhenzhang.github.io/pytest-import-origin/troubleshooting/) | Common failure states and what to inspect |
+| [Release history](https://github.com/LeizhenZhang/pytest-import-origin/blob/main/CHANGELOG.md) | Published version history and unreleased changes |
 
-Source: https://github.com/LeizhenZhang/pytest-import-origin
+## Release status
+
+Current PyPI release: **0.1.0**. Install from PyPI with the command above.
+
+Documentation follows the current `main` branch. Version-tagged source is available from [GitHub Releases](https://github.com/LeizhenZhang/pytest-import-origin/releases).
+
+## Contributing
+
+See [CONTRIBUTING.md](https://github.com/LeizhenZhang/pytest-import-origin/blob/main/CONTRIBUTING.md) for local checks, documentation builds and issue guidance.
+
+## License
+
+[MIT License](https://github.com/LeizhenZhang/pytest-import-origin/blob/main/LICENSE). Copyright (c) 2026 Leizhen Zhang.

@@ -35,3 +35,5 @@ import_origin = "pytest_import_origin.plugin"
 [project.urls]
 Source = "https://github.com/LeizhenZhang/pytest-import-origin"
 Issues = "https://github.com/LeizhenZhang/pytest-import-origin/issues"
+Documentation = "https://leizhenzhang.github.io/pytest-import-origin/"
+Changelog = "https://github.com/LeizhenZhang/pytest-import-origin/blob/main/CHANGELOG.md"
